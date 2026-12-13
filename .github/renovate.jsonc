@@ -102,6 +102,12 @@
       "matchPackageNames": ["oxlint", "oxfmt", "oxlint-tsgolint"],
       "groupName": "oxc",
       "groupSlug": "oxc"
+    },
+    {
+      // Majors are never automerged, even after dashboard approval.
+      // Keep this rule last so it overrides every automerge rule above.
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ]
 }
