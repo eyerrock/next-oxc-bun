@@ -14,6 +14,12 @@
   "dependencyDashboard": {
     "enabled": true
   },
+  // Automerge: one squashed commit per update, gated by the required CI checks
+  // in the main ruleset. Majors stay behind dashboard approval.
+  "automergeStrategy": "squash",
+  "lockFileMaintenance": {
+    "automerge": true
+  },
   // Pin Bun version
   "constraints": {
     "bun": "1.4.5"
@@ -37,6 +43,23 @@
       "addLabels": ["dev-dependencies"]
     },
     {
+      // Automerge non-major dev tooling updates once CI passes.
+      // minimumReleaseAge matches install.minimumReleaseAge in bunfig.toml.
+      "matchManagers": ["bun"],
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      // Automerge runtime patch updates once CI passes
+      "matchManagers": ["bun"],
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
       // Keep the project Bun runtime and Renovate's Bun tool version in sync
       "matchManagers": ["bun", "renovate-config"],
       "matchDepNames": ["bun"],
@@ -44,7 +67,8 @@
       "groupSlug": "bun",
       "addLabels": ["bun"],
       "dependencyDashboardApproval": true,
-      "minimumReleaseAge": "3 days"
+      "minimumReleaseAge": "3 days",
+      "automerge": false
     },
     {
       // GitHub Actions
@@ -54,11 +78,13 @@
       "groupSlug": "github-actions",
       "addLabels": ["github-actions"],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "minimumReleaseAge": "3 days"
     },
     {
       // Next.js + React are version-coupled; update together to avoid a
-      // half-upgraded state between them.
+      // half-upgraded state between them. Never automerged: CI only proves
+      // the app builds, not that it behaves.
       "matchPackageNames": [
         "next",
         "react",
@@ -68,13 +94,20 @@
         "babel-plugin-react-compiler"
       ],
       "groupName": "next-react",
-      "groupSlug": "next-react"
+      "groupSlug": "next-react",
+      "automerge": false
     },
     {
       // oxc toolchain: companion packages, kept in sync with each other
       "matchPackageNames": ["oxlint", "oxfmt", "oxlint-tsgolint"],
       "groupName": "oxc",
       "groupSlug": "oxc"
+    },
+    {
+      // Majors are never automerged, even after dashboard approval.
+      // Keep this rule last so it overrides every automerge rule above.
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ]
 }
